@@ -1,0 +1,21 @@
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import App from './App.tsx'
+
+// importando tema
+import { CssBaseline, ThemeProvider } from "@mui/material";
+/*
+ themeProvider - injetar um tema personalizado
+ CssBaseline - Resetar o css
+ */
+import { theme } from './styles/theme.ts';
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <ThemeProvider theme={theme}>  {/* tema adicionado */}
+      <CssBaseline> { /* reset de estilos */}
+        <App />
+      </CssBaseline>
+    </ThemeProvider>
+  </StrictMode>,
+)
