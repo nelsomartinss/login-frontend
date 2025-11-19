@@ -4,14 +4,30 @@ import { useState } from 'react';
 // Um hook que faz o componente ter uma memória e se reenderizar com base nela
 import { AuthLayout } from '../layouts/AuthLayout';
 // import { GoogleButton } from '../components/GoogleButton';
-import { Link } from 'react-router-dom'; // ajuda a navegarmos com base em url sem recarregar a página inteira, substitui a tag <a>
+import { Link, useNavigate } from 'react-router-dom'; // ajuda a navegarmos com base em url sem recarregar a página inteira, substitui a tag <a>
 // react-router-dom - biblioteca react que mapeia os componentes
+import { login } from '../services/authService';
 
 export const Login = () => {
     const [email, setEmail] = useState("")
     const [password, setPassword] = useState("");
+    const [loading, setLoading] = useState(false);
+    const navigate = useNavigate();
 
-    const handleLogin = () => {
+
+    const handleLogin = async () => {
+        try {
+            setLoading(true);
+
+            const token = await login(email, password);
+            localStorage.setItem("token", token);
+
+            navigate("/dashboard");
+        } catch (error: any) {
+            alert(error?.response?.data?.message || "Erro ao fazer login");
+        } finally {
+            setLoading(false)
+        }
         console.log(`Login: ${email} ${password}`)
     }
 
@@ -50,8 +66,8 @@ export const Login = () => {
                     style={{
                         marginTop: '8px'
                     }}
-                    >
-                    Entrar
+                >
+                    {loading ? 'Entrando...' : 'Entrar'}
                 </Button>
 
                 {/* <GoogleButton /> */}
@@ -66,7 +82,7 @@ export const Login = () => {
                         to="/register"
                         style={{ textDecoration: "none" }}
                     >
-                    Cadastre-se
+                        Cadastre-se
                     </Link>
                 </Typography>
             </Box>

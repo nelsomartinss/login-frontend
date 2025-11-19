@@ -2,14 +2,28 @@ import { Box, Button, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
 import { AuthLayout } from '../layouts/AuthLayout';
 // import { GoogleButton } from '../components/GoogleButton';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { register } from '../services/authService';
 
 export const Register = () => {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [loading, setLoading] = useState(false);
+    const navigate = useNavigate();
 
-    const handleRegister = () => {
-        console.log(`Cadastrar: ${email} ${password}`);
+    const handleRegister = async () => {
+        try {
+            setLoading(true);
+
+            const token = await register(email, password);
+            localStorage.setItem("token", token);
+
+            navigate("/dashboard");
+        } catch (error: any) {
+            alert(error?.response?.data?.message || "Erro ao cadastrar");
+        } finally {
+            setLoading(false);
+        }
     }
 
     return (
@@ -49,7 +63,7 @@ export const Register = () => {
                         marginTop: '8px'
                     }}
                 >
-                    Cadastre-se
+                    {loading ? "Cadastrando..." : "Cadastre-se"}
                 </Button>
 
                 {/* <GoogleButton /> */}
