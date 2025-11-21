@@ -9,13 +9,16 @@ import { CssBaseline, ThemeProvider } from "@mui/material";
  CssBaseline - Resetar o css
  */
 import { theme } from './styles/theme.ts';
+import { AuthProvider } from './context/AuthContext.tsx';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <ThemeProvider theme={theme}>  {/* tema adicionado */}
-      <CssBaseline> { /* reset de estilos */}
-        <App />
-      </CssBaseline>
-    </ThemeProvider>
+    <AuthProvider>
+      <ThemeProvider theme={theme}>  {/* tema adicionado */}
+        <CssBaseline> { /* reset de estilos */}
+          <App />
+        </CssBaseline>
+      </ThemeProvider>
+    </AuthProvider>
   </StrictMode>,
 )
