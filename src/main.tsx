@@ -9,7 +9,7 @@ import { CssBaseline, ThemeProvider } from "@mui/material";
  CssBaseline - Resetar o css
  */
 import { theme } from './styles/theme.ts';
-import { AuthProvider } from './context/AuthContext.tsx';
+import { AuthProvider } from './context/AuthProvider.tsx';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

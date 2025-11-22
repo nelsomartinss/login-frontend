@@ -6,8 +6,23 @@ import { AuthLayout } from "../layouts/AuthLayout";
 // import { GoogleButton } from '../components/GoogleButton';
 import { Link, useNavigate } from "react-router-dom"; // ajuda a navegarmos com base em url sem recarregar a página inteira, substitui a tag <a>
 // react-router-dom - biblioteca react que mapeia os componentes
+import type { AxiosError } from "axios";
+
 import { login } from "../services/authService";
 import { AuthContext } from "../context/AuthContext";
+
+interface IUserProps {
+  _id: string;
+  email: string;
+  provider: string;
+}
+
+interface ILoginResponseProps {
+  message?: string;
+  user?: IUserProps;
+  token?: string;
+}
+
 
 export const Login = () => {
   const [email, setEmail] = useState("");
@@ -20,13 +35,26 @@ export const Login = () => {
     try {
       setLoading(true);
 
+      const response: ILoginResponseProps = await login(email, password);
+
+      // se o backend não enviar o resultado esperado
+      if (!response || !response.user) {
+        throw new Error("Resposta inválida do servidor");
+      }
+
+      // salvando usuário no localStorege e no context
+      if (response.token) {
+        localStorage.setItem("token", response.token);
+      }
+
       localStorage.setItem("user", JSON.stringify(response.user));
       setUser(response.user);
 
-      navigate("/dashboard");
-
-    } catch (error: any) {
-      alert(error?.response?.data?.message || "Erro ao fazer login");
+      // Redireciona para a página protegida (dashboard)
+      navigate("/Dashboard");
+    } catch (error: unknown) {
+      const err = error as AxiosError<{ message: string }>;
+      alert(err.response?.data?.message || "Erro ao fazer login");
     } finally {
       setLoading(false);
     }
